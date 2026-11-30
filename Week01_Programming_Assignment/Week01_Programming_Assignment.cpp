@@ -17,28 +17,111 @@ enum ActivityLevel
 // Store information about an individual soccer session.
 struct ActivitySession
 {
-	string activityName;
-	double hours;
-    ActivityLevel level;
+    int sessionNumber = 0;
+	string activityName = "";
+	double hours = 0.0;
+    ActivityLevel level = Low;
 };
 
-//Declare Functions
-void displaySoccerSessions(const ActivitySession sessions[], int size);
+// Manage the sports tracking program.
+class SportsTracker
+{
+private:
+    //Store individual soccer sessions
+	ActivitySession soccerSessions[5];
+
+	// Store player information
+    string playerName;
+	int volleyballHours;
+    int daysPlayed;
+	
+    // Store Calulated information
+    double totalHours;
+    double soccerHours;
+
+	// Track the number of soccer sessions
+    int sessionCount;
+
+public:
+    // Constructor
+    SportsTracker();
+
+    // Program Display Functions
+    void displayBanner();
+	void changeConsoleColor();
+    void displayMenu();
+
+	// User Input Functions
+    void getPlayerName();
+    void getSoccerSessions();
+    void getVolleyballHours();
+	void getDaysPlayed();
+
+	// Calculation Functions
+	double calculateSoccerHours();
+	double calculateTotalHours();
+    ActivityLevel determineActivityLevel() const;
+
+    int getVolleyballHoursValue() const;
+    int getDaysPlayedValue() const;
+
+	// Report Functions
+	void displaySoccerSessions() const;
+	void displaySummary() const;
+	void saveReportToFile() const;
+
+	// Main program function
+    void runProgram();
+};
+
+// Return the number of volleyball hours.
+int SportsTracker::getVolleyballHoursValue() const
+{
+    return volleyballHours;
+}
+
+// Return the number of days played.
+int SportsTracker::getDaysPlayedValue() const
+{
+    return daysPlayed;
+}
+
+// Initialize the SportsTracker object
+SportsTracker::SportsTracker()
+{
+    playerName = "";
+    volleyballHours = 0;
+    daysPlayed = 0;
+
+    totalHours = 0.0;
+    soccerHours = 0.0;
+
+    sessionCount = 0;
+
+    // Initialize for each soccer session
+    for (int i = 0; i < 5; i++)
+    {
+        soccerSessions[i].sessionNumber = i + 1;
+        soccerSessions[i].activityName = "Soccer";
+        soccerSessions[i].hours = 0.0;
+        soccerSessions[i].level = Low;
+    }
+}
 
 // Change the console text color.
-void changeConsoleColor()
+void SportsTracker::changeConsoleColor()
 {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 11);
 }
 
 // Display the welcome message.
-void displayBanner()
+void SportsTracker::displayBanner()
 {
     cout << "Welcome to My Sports Program!\n\n";
 }
 
 // Ask the user for their name and check the answer.
-void getPlayerName(string& playerName)
+void SportsTracker::getPlayerName()
 {
     cout << "What is your full name? ";
     getline(cin, playerName);
@@ -50,23 +133,8 @@ void getPlayerName(string& playerName)
     }
 }
 
-// Get and validate soccer hours.
-void getSoccerHours(double& soccerHours)
-{
-    cout << "How many hours do you play soccer each week? ";
-    cin >> soccerHours;
-
-    while (cin.fail() || soccerHours < 0)
-    {
-        cin.clear();
-        cin.ignore(1000, '\n');
-        cout << "Invalid soccer hours. Please enter a non-negative number: ";
-        cin >> soccerHours;
-    }
-}
-
 // Get and validate volleyball hours.
-void getVolleyballHours(int& volleyballHours)
+void SportsTracker::getVolleyballHours()
 {
     cout << "How many hours do you play volleyball each week? ";
     cin >> volleyballHours;
@@ -81,7 +149,7 @@ void getVolleyballHours(int& volleyballHours)
 }
 
 // Get and validate the number of days played.
-void getDaysPlayed(int& daysPlayed)
+void SportsTracker::getDaysPlayed()
 {
     cout << "How many days do you play sports each week? ";
     cin >> daysPlayed;
@@ -95,32 +163,32 @@ void getDaysPlayed(int& daysPlayed)
     }
 }
 
-// Calculate total soccer hours using array of sessions.
-double calculateSoccerHours(const ActivitySession sessions[], int size)
+// Calculate total soccer hours using the class array.
+double SportsTracker::calculateSoccerHours()
 {
-    double total = 0.0;
+    soccerHours = 0.0;
 
-    for (int i = 0; i < size; i++)
+    for (int i = 0; i < sessionCount; i++)
     {
-        total += sessions[i].hours;
+        soccerHours += soccerSessions[i].hours;
     }
-    return total;
+
+    return soccerHours;
 }
 
 // Display individual soccer session hours.
-
-void displaySoccerSessions(const ActivitySession sessions[], int size)
+void SportsTracker::displaySoccerSessions() const
 {
     cout << "\nSoccer Practice Sessions\n";
 
-    for (int i = 0; i < size; i++)
+    for (int i = 0; i < sessionCount; i++)
     {
         cout << "Session " << (i + 1)
             << ": " << fixed << setprecision(1)
-            << sessions[i].hours << " hours"
+            << soccerSessions[i].hours << " hours"
             << " | Level: ";
 
-        switch (sessions[i].level)
+        switch (soccerSessions[i].level)
         {
         case Low:
             cout << "Low";
@@ -140,13 +208,15 @@ void displaySoccerSessions(const ActivitySession sessions[], int size)
 }
 
 // Calculate the total weekly sports hours.
-double calculateTotalHours(double soccerHours, int volleyballHours)
+double SportsTracker::calculateTotalHours()
 {
-    return soccerHours + volleyballHours;
+    totalHours = soccerHours + volleyballHours;
+
+    return totalHours;
 }
 
 // Determine User's weekly sports activity level
-ActivityLevel determineActivityLevel(double totalHours)
+ActivityLevel SportsTracker::determineActivityLevel() const
 {
     if (totalHours < 5)
     {
@@ -163,7 +233,7 @@ ActivityLevel determineActivityLevel(double totalHours)
 }
 
 // Display the sports menu.
-void displayMenu()
+void SportsTracker::displayMenu()
 {
     cout << "\nSports Menu\n";
     cout << "1. View Sports Summary\n";
@@ -173,9 +243,7 @@ void displayMenu()
 }
 
 // Show the formatted sports summary.
-void displaySummary(string playerName, double soccerHours,
-    int volleyballHours, int daysPlayed, double totalHours,
-    const ActivitySession sessions[], int size)
+void SportsTracker::displaySummary() const
 {
     cout << "\nMy Sports Summary\n";
     cout << "Player: " << playerName << "\n\n";
@@ -193,13 +261,14 @@ void displaySummary(string playerName, double soccerHours,
     cout << left << setw(25) << "Total Hours"
         << right << setw(12) << totalHours << "\n";
 
-	//Display individual soccer session hours.
-	displaySoccerSessions(sessions, size);
+    // Display individual soccer session hours.
+    displaySoccerSessions();
 
     cout << "\nKeep having fun and staying active!\n";
 
     // Show the total sports hours for three weeks.
     cout << "\nThree-Week Sports Hours Projection\n";
+
     for (int week = 1; week <= 3; week++)
     {
         cout << "Total hours after week " << week
@@ -207,10 +276,8 @@ void displaySummary(string playerName, double soccerHours,
     }
 }
 
-// Save the same formatted sports summary to a text file.
-void saveReport(string playerName, double soccerHours,
-    int volleyballHours, int daysPlayed, double totalHours,
-    const ActivitySession sessions[], int size)
+// Save the sports summary to a text file.
+void SportsTracker::saveReportToFile() const
 {
     ofstream reportFile("report.txt");
 
@@ -226,6 +293,7 @@ void saveReport(string playerName, double soccerHours,
     reportFile << left << setw(25) << "Activity"
         << right << setw(12) << "Hours/Days" << "\n";
     reportFile << "-------------------------------------\n";
+
     reportFile << left << setw(25) << "Soccer Hours"
         << right << setw(12) << fixed << setprecision(1) << soccerHours << "\n";
     reportFile << left << setw(25) << "Volleyball Hours"
@@ -234,14 +302,15 @@ void saveReport(string playerName, double soccerHours,
         << right << setw(12) << daysPlayed << "\n";
     reportFile << left << setw(25) << "Total Hours"
         << right << setw(12) << totalHours << "\n";
-    // Save inividual soccer sessions
-	reportFile << "\nSoccer Sessions\n";
 
-    for (int i = 0; i < size; i++)
+    // Save individual soccer sessions.
+    reportFile << "\nSoccer Sessions\n";
+
+    for (int i = 0; i < sessionCount; i++)
     {
         reportFile << "Session " << (i + 1)
             << ": " << fixed << setprecision(1)
-            << sessions[i].hours << " hours\n";
+            << soccerSessions[i].hours << " hours\n";
     }
 
     reportFile << "\nKeep having fun and staying active!\n";
@@ -251,68 +320,64 @@ void saveReport(string playerName, double soccerHours,
 }
 
 // Get and validate information for each soccer session.
-void getSoccerSessions(ActivitySession sessions[], int size)
+void SportsTracker::getSoccerSessions()
 {
-    for (int i = 0; i < size; i++)
+    for (int i = 0; i < 5; i++)
     {
         // Identify the activity.
-        sessions[i].activityName = "Soccer";
+        soccerSessions[i].activityName = "Soccer";
 
         // Get and validate session hours.
         cout << "Enter the number of hours for soccer session "
             << (i + 1) << ": ";
-        cin >> sessions[i].hours;
+        cin >> soccerSessions[i].hours;
 
-        while (cin.fail() || sessions[i].hours < 0)
+        while (cin.fail() || soccerSessions[i].hours < 0)
         {
             cin.clear();
             cin.ignore(1000, '\n');
 
             cout << "Invalid input. Please enter a non-negative number for soccer session "
                 << (i + 1) << ": ";
-            cin >> sessions[i].hours;
+            cin >> soccerSessions[i].hours;
         }
 
         // Assign the activity level based on session hours.
-        if (sessions[i].hours < 1)
+        if (soccerSessions[i].hours < 1)
         {
-            sessions[i].level = Low;
+            soccerSessions[i].level = Low;
         }
-        else if (sessions[i].hours <= 2)
+        else if (soccerSessions[i].hours <= 2)
         {
-            sessions[i].level = Moderate;
+            soccerSessions[i].level = Moderate;
         }
         else
         {
-            sessions[i].level = High;
+            soccerSessions[i].level = High;
         }
     }
+
+    sessionCount = 5;
 }
 
-int main()
+// Run the main SportsTracker program.
+void SportsTracker::runProgram()
 {
-    double soccerHours;
-    int volleyballHours;
-    int daysPlayed;
-    double totalHours;
-    string playerName;
     int menuChoice;
-    const int max_Sessions = 5;
-    ActivitySession soccerSessions[max_Sessions] = {};
 
     // Change the text color and display the welcome message.
     changeConsoleColor();
     displayBanner();
 
     // Collect and validate the user's information.
-    getPlayerName(playerName);
-	getSoccerSessions(soccerSessions, max_Sessions);
-    getVolleyballHours(volleyballHours);
-    getDaysPlayed(daysPlayed);
+    getPlayerName();
+    getSoccerSessions();
+    getVolleyballHours();
+    getDaysPlayed();
 
     // Calculate the total hours spent playing sports.
-	soccerHours = calculateSoccerHours(soccerSessions, max_Sessions);
-    totalHours = calculateTotalHours(soccerHours, volleyballHours);
+    calculateSoccerHours();
+    calculateTotalHours();
 
     // Repeat the menu until the user chooses Exit.
     do
@@ -341,14 +406,13 @@ int main()
         {
         case 1:
             cout << "\nYou selected View Sports Summary.\n";
-            displaySummary(playerName, soccerHours, volleyballHours,
-                daysPlayed, totalHours, soccerSessions, max_Sessions);
+            displaySummary();
             break;
 
         case 2:
             cout << "\nYou selected Compare Sports Hours.\n";
 
-            if (soccerHours > volleyballHours || soccerHours == volleyballHours)
+            if (calculateSoccerHours() >= getVolleyballHoursValue())
             {
                 cout << "You play soccer as much as or more than volleyball.\n";
             }
@@ -362,7 +426,7 @@ int main()
         {
             cout << "\nYou selected Check Weekly Activity Level.\n";
 
-            ActivityLevel weeklyActivity = determineActivityLevel(totalHours);
+            ActivityLevel weeklyActivity = determineActivityLevel();
 
             switch (weeklyActivity)
             {
@@ -379,7 +443,7 @@ int main()
                 break;
             }
 
-            if (daysPlayed >= 3 && totalHours >= 5)
+            if (getDaysPlayedValue() >= 3 && calculateTotalHours() >= 5)
             {
                 cout << "You met your weekly sports activity goal.\n";
             }
@@ -399,7 +463,16 @@ int main()
     } while (menuChoice != 4);
 
     // Save the sports summary to a text file.
-    saveReport(playerName, soccerHours, volleyballHours, daysPlayed, totalHours, soccerSessions, max_Sessions);
+    saveReportToFile();
+}
+
+int main()
+{
+    // Create the SportsTracker object.
+    SportsTracker tracker;
+
+    // Run the sports tracking program.
+    tracker.runProgram();
 
     return 0;
 }
